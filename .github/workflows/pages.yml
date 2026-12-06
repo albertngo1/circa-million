@@ -28,6 +28,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  CIRCA_SEASON: VIII   # bump each September; move the finished season into archive/ first
+
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
@@ -51,11 +54,19 @@ jobs:
           key: pdftext-${{ github.run_id }}
           restore-keys: pdftext-
 
-      - name: Build data
-        run: node scripts/build-data.mjs --out _site/data --cache .cache
+      # Current season only; finished seasons are committed in archive/.
+      # A grading mismatch vs Circa's standings still deploys (new picks matter
+      # more) but turns the run red at the end; a parse failure stops here.
+      - name: Build current season
+        run: |
+          node scripts/build-season.mjs --season "$CIRCA_SEASON" --out _site/data --cache .cache || echo "VERIFY_FAILED=1" >> "$GITHUB_ENV"
+          test -s "_site/data/season-$CIRCA_SEASON.json"
 
-      - name: Copy site
-        run: cp site/* _site/
+      - name: Add archived seasons, index, page
+        run: |
+          cp archive/*.json _site/data/
+          node scripts/build-index.mjs --dir _site/data --current "$CIRCA_SEASON"
+          cp site/* _site/
 
       - id: pages
         uses: actions/configure-pages@v5
@@ -81,8 +92,8 @@ jobs:
         if: steps.changed.outputs.deploy == 'true'
         uses: actions/deploy-pages@v4
 
-      # After deploying, so a grading mismatch turns the run red (and emails)
-      # without holding back new picks.
-      - name: Check grading against official standings
-        if: steps.changed.outputs.deploy == 'true'
-        run: node scripts/verify.mjs --data _site/data
+      - name: Fail if grading disagreed with Circa's standings
+        if: env.VERIFY_FAILED == '1'
+        run: |
+          echo "::error::Graded season points don't match Circa's official standings; see the build step log."
+          exit 1

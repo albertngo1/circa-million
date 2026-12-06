@@ -1,46 +1,81 @@
-# Circa Million sweat board
+# Circa Million standings & analysis
 
 **Live:** https://albertngo1.github.io/circa-million/
 
-Every [Circa Sports Million](https://www.circasports.com/circa-million) entry's 5 weekly picks, graded live against the contest lines. Use it to see who is winning a week, who is still alive for 5-0, how the season standings would look if the games ended now, and which side of each game the field is on.
+Every [Circa Sports Million](https://www.circasports.com/circa-million) entry since 2020 (Million II–VIII), graded pick by pick against the contest lines.
+
+| Tab | What it shows |
+|-----|---------------|
+| **Standings** | Season or quarter (Q1–Q4) totals for every entry: points, W-L-P, hit %, a week-by-week heat strip, and rank movement. Switch to **Players** to roll up entries that share a name (`SWAN BFLO-1/-2/-3`). Games in progress count as if they ended now. |
+| **Week** | The contest card with live scores and the field's split on each side. Tap a side to see who's on it. Every entry's 5 picks, alive-for-5-0, and locked 5-0s. |
+| **Analysis** | How the field scores each week. Whether the crowd is right: cover rate by how popular a side was, plus the "consensus" and "contrarian" cards. Favorites vs underdogs and home vs road, by line size. Team ATS records. What the top 1% do differently. |
+| **All-time** | Every player across all seasons: best finish, average finish, top-1% finishes, and one cell per season. |
+
+Click any entry to open its drawer: rank after each week, every pick with its result and crowd share, and tendencies vs the field. Star entries (★, saved in your browser) to follow them. URLs keep the current view, so a link like `#/standings?s=VII&q=swan` can be shared.
 
 Unofficial fan tool, not affiliated with Circa Sports. Circa's PDFs are the official record.
 
 ## How it works
 
 ```
-Circa WordPress media API ──► scripts/build-data.mjs ──► _site/data/week-N.json ─┐
-  (selections + standings PDFs,   (GitHub Action, on a       (picks, contest card,   │
-   pdftotext -layout)              schedule)                  season points)         ├─► site/app.js (browser)
-                                                                                     │   grades with site/grade.js
-ESPN scoreboard API ─────────────────────────────────────────────────────────────────┘   every 60s while games are on
+Circa WordPress media API ─► scripts/build-season.mjs ─► season-<N>.json ─► scripts/build-index.mjs ─► index.json
+  selections + standings      pdftotext, parse, grade      card + packed picks    totals per player       alltime.json
+  PDFs                        with ESPN final scores       (~250 KB gzipped)
+                                                                     │
+ESPN scoreboard (browser) ───────────────────────────────────────────┴─► site/ (static) re-grades unfinished weeks every 60s
 ```
 
-- **Discovery:** Circa uploads every contest PDF to WordPress, and `wp-json/wp/v2/media?search=Million-VIII` lists them all. No page scraping.
-- **Picks:** `Week-N-Selections.pdf`. Each line is an entry name followed by 5 picks like `7. BEARS -3`. The number is the rotation number; rotation numbers pair into games as (1,2), (3,4), and so on.
-- **Season points:** `Full-Season-Standings-After-Week-N.pdf`. The file name changes during the season (`Full-Season-1st-Quarter-Standings-…`, `Week-7-Standings-Update`), and the build matches all of them while skipping the last-place ("booby prize") files.
-- **Grading:** a pick covers when team score + line beats the opponent's score. Landing exactly on the line is a push. A win scores 1 point and a push ½, matching Circa's scoring.
-- **Live:** ESPN's scoreboard API answers with `Access-Control-Allow-Origin: *`, so the page fetches scores directly. There is no server.
+- **Discovery:** `wp-json/wp/v2/media?search=Million-VIII` lists every contest PDF, so there's no page scraping.
+- **Picks:** `Week-N-Selections.pdf`, one line per entry with 5 picks like `7. BEARS -3`. The parser handles every layout seen since 2020:
+  - picks that wrap onto the next line;
+  - a long name alone on a line, with its picks below;
+  - a name glued to its first pick (`NAME-11. SEAHAWKS`, resolved against the week's card);
+  - picks run together (`+2½28. JAGUARS`);
+  - `-v2` / `_1` / `Week_2` file names;
+  - quarter-leader subsets, which are skipped.
+- **Missing picks:** Million VII week 2 has no usable picks file. Weeks like that take points and records from the difference between consecutive official standings.
+- **Grading:** a pick covers when team score + line beats the opponent's score. Landing exactly on the line is a push (½ point). A canceled game (2022 BUF-CIN) is a push. A postponed game (2020 NE-DEN) is graded on its real result from the week it was played.
+- **Renames:** Circa sometimes fixes an entry name mid-season (`GMABLINGGROCER-1` → `GAMBLINGGROCER-1`). Names within 2 edits that share the `-N` suffix and never pick in the same week are merged.
+- **Verification:** each build compares season points with Circa's official standings. With `--verify-all`, it checks every week's standings file.
 
-`scripts/verify.mjs` re-grades every finished week and compares each entry's points to Circa's official standings. For weeks 1–12 of Million VIII, all 68,839 entry-weeks match.
+| Season | Entries | Match official standings |
+|--------|--------:|--------------------------|
+| VIII (2026, in progress) | 5,789 | 5,789 / 5,789, every week |
+| VII (2025) | 5,684 | 5,683 / 5,684 |
+| VI (2024) | 5,817 | 5,686 / 5,687 |
+| V (2023) | 5,273 | 5,153 / 5,153 |
+| IV (2022) | 4,684 | 3,018 / 3,018 |
+| III (2021) | 4,090 | 4,028 / 4,033 |
+| II (2020) | 3,153 | 2,471 / 2,475 |
+
+The few misses are entries renamed to something unrelated mid-season, or one entry printed with 4 picks.
 
 ## Run locally
 
 Needs Node 20+ and `pdftotext` (`brew install poppler` or `apt install poppler-utils`).
 
 ```bash
-npm run build                      # scrape → _site/data, copy site/ → _site
-npm run verify                     # grading vs official standings
-python3 -m http.server -d _site 8765
+npm run build      # current season → _site/data, + archive/, index, page
+npm run serve      # http://localhost:8765
+```
+
+Rebuild a finished season into `archive/` (it's committed, so CI never re-scrapes old seasons):
+
+```bash
+npm run archive -- VII
 ```
 
 ## Deploy
 
-`.github/workflows/pages.yml` runs hourly while Circa posts (Saturday night for selections, Tuesday for standings) and once a day on other days. A scheduled run deploys only when the source PDFs changed. Pushes and manual runs always deploy.
+`.github/workflows/pages.yml` rebuilds the current season hourly while Circa posts: Saturday night for selections, Tuesday for standings. On other days it runs once. A scheduled run deploys only when Circa posted something new. A grading mismatch still deploys, then marks the run failed.
+
+**New season:**
+1. Run `npm run archive -- VIII`, then commit `archive/season-VIII.json`.
+2. Set `CIRCA_SEASON: IX` in the workflow.
+3. Re-enable the scheduled workflow in the Actions tab if GitHub disabled it after 60 days without commits.
 
 ## Gotchas
 
-- **ESPN rejects CORS preflights (403).** Keep the score fetch a plain GET with no `cache:` option or custom headers. Use a query param to bust caches instead.
-- **ESPN returns 403 to `HeadlessChrome` user agents.** Pass a normal `--user-agent` when screenshot-testing headless.
-- **New season:** set `CIRCA_SEASON` (Roman numeral) and `NFL_YEAR` in the workflow env. The defaults are `VIII` / `2026`.
-- GitHub disables scheduled workflows after 60 days without repo activity. Re-enable it in the Actions tab when a new season starts.
+- **ESPN rejects CORS preflights (403).** Keep the browser score fetch a plain GET with no `cache:` option or custom headers. A query param busts caches instead.
+- **ESPN returns 403 to `HeadlessChrome` user agents.** Pass a normal `--user-agent` when screenshot-testing.
+- Use `Array.from()` before `.map()`-ing an `Int32Array` order into HTML. A typed array's `.map` coerces strings to 0.

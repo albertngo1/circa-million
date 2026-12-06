@@ -3,48 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Circa Million sweat board</title>
-  <meta name="description" content="Every Circa Sports Million entry's 5 weekly picks, graded live against the contest lines.">
+  <title>Circa Million standings &amp; analysis</title>
+  <meta name="description" content="Season standings, live weekly grading and pick analysis for every Circa Sports Million entry since 2020.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23141518'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%234ade80' font-family='monospace' font-weight='700'>5</text></svg>">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="top">
-    <div>
-      <h1>Circa Million <span id="season" class="muted"></span></h1>
-      <p id="sub" class="muted">Loading picks…</p>
+    <div class="brand">
+      <h1>Circa Million</h1>
+      <select id="season" aria-label="Season"></select>
+      <span id="live" class="live-status"></span>
     </div>
-    <div id="live" class="live-status"></div>
+    <nav class="tabs" id="tabs">
+      <a href="#/standings" data-tab="standings">Standings</a>
+      <a href="#/week" data-tab="week">Week</a>
+      <a href="#/analysis" data-tab="analysis">Analysis</a>
+      <a href="#/alltime" data-tab="alltime">All-time</a>
+    </nav>
   </header>
 
   <div id="alert"></div>
-  <section id="stats" class="stats"></section>
+  <main id="view"><p class="muted loading">Loading…</p></main>
 
-  <section>
-    <h2>Games <small class="muted">tap a side to see who's on it</small></h2>
-    <div id="games" class="games"></div>
-  </section>
-
-  <section>
-    <div class="controls">
-      <select id="week" aria-label="Week"></select>
-      <div class="seg" id="view" role="group" aria-label="Ranking">
-        <button data-view="week">This week</button>
-        <button data-view="season">Season (live)</button>
-      </div>
-      <div class="seg" id="filter" role="group" aria-label="Filter">
-        <button data-filter="all">All</button>
-        <button data-filter="starred">★ Starred</button>
-        <button data-filter="alive">Alive for 5-0</button>
-      </div>
-      <input id="q" type="search" placeholder="Find an entry" autocomplete="off" spellcheck="false">
+  <aside id="drawer" class="drawer" hidden>
+    <div class="drawer-scrim" data-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button class="drawer-close" data-close aria-label="Close">✕</button>
+      <div id="drawer-body"></div>
     </div>
-    <div id="chips" class="active-filters"></div>
-    <div id="table" class="table"></div>
-    <div id="more"></div>
-  </section>
+  </aside>
 
+  <div id="tip" class="tip" hidden></div>
   <footer id="foot" class="foot muted"></footer>
 </body>
 </html>

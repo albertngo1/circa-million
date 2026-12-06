@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-data.mjs --out _site/data && cp site/* _site/",
-    "verify": "node scripts/verify.mjs --data _site/data"
+    "build": "node scripts/build-season.mjs --season VIII --out _site/data && cp archive/*.json _site/data/ && node scripts/build-index.mjs --dir _site/data --current VIII && cp site/* _site/",
+    "archive": "node scripts/build-season.mjs --out archive --verify-all --season",
+    "serve": "python3 -m http.server -d _site 8765"
   }
 }
