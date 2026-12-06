@@ -60,5 +60,5 @@ export function render({ season: s }, name) {
     <h4>Picks by week <small class="muted">% = share of entries on that side</small></h4>
     <div class="eweeks">${weeks}</div>
     ${mates.length ? `<h4>Other ${esc(player)} entries</h4><div class="facts">${mates.map(j => `<button class="fact" data-entry="${esc(s.names[j])}">${esc(s.names[j])}<b>${fmtPts(t.pts[j])}</b></button>`).join('')}</div>` : ''}
-    <p><button class="btn inline" data-go='${esc(JSON.stringify({ _tab: 'alltime', q: player, e: '', o: '' }))}'>${esc(player)} across all seasons →</button></p>`
+    <p><button class="btn inline" data-go='${esc(JSON.stringify({ _mode: 'compare', q: player }))}'>${esc(player)} season by season →</button></p>`
 }

@@ -236,6 +236,70 @@ input[type=search] { flex: 1; min-width: 180px; max-width: 320px; }
 .rankline .dot { fill: var(--accent); stroke: var(--solid); stroke-width: 2; }
 .rankline .hit { fill: transparent; cursor: default; }
 
+/* ── view switch + season bar ─────────────────────────────────────── */
+.home { color: inherit; }
+.home:hover { text-decoration: none; color: var(--accent); }
+.modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
+.modes a { color: var(--muted2); font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 9px; }
+.modes a:hover { color: var(--text); text-decoration: none; }
+.modes a[aria-current=true] { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.seasonbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 8px 10px 8px 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.seasonbar[hidden] { display: none; }
+.season-pick { display: flex; align-items: center; gap: 10px; }
+.season-pick select { font-weight: 700; font-size: 15px; height: 36px; }
+.tabs a { cursor: pointer; }
+
+/* ── who to follow ─────────────────────────────────────────────────── */
+.frows { display: flex; flex-direction: column; gap: 6px; }
+.frow { display: grid; grid-template-columns: 110px 1fr 150px; gap: 10px; align-items: center; opacity: 0.7; }
+.frow.five { opacity: 1; }
+.frow .pick { justify-self: start; }
+.ftrack { position: relative; height: 14px; background: var(--card2); border-radius: 4px; }
+.fgroup { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; opacity: 0.85; }
+.frow:not(.five) .fgroup { opacity: 0.45; }
+.ffield { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
+.fval { font: 12px var(--mono); }
+.fval small { color: var(--muted); }
+.mrow { display: grid; grid-template-columns: 52px 22px minmax(140px, 1fr) 70px 56px 56px auto 70px; gap: 10px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--border); }
+.mstats { display: contents; }
+.brow { display: grid; grid-template-columns: minmax(180px, 1.4fr) 90px 90px auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.brow.head { border-top: 0; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.brow.best > span:first-child { color: var(--accent); font-weight: 600; }
+.brow .strip { justify-content: flex-start; }
+.verdict { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--card2); border-radius: 0 8px 8px 0; font-size: 13px; }
+details.trends > summary { list-style: none; cursor: pointer; }
+details.trends > summary::-webkit-details-marker { display: none; }
+details.trends > summary h3::after { content: '▸ show'; margin-left: auto; font-size: 11px; color: var(--muted); letter-spacing: 0; text-transform: none; }
+details.trends[open] > summary h3::after { content: '▾ hide'; }
+
+/* hero: the week's answer */
+.hero { margin-top: 18px; padding: 18px 20px 16px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--card)), var(--card)); }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.hero h2 { font-size: 26px; margin: 6px 0 6px; }
+.hero .why { margin: 0; color: var(--muted2); max-width: 780px; }
+.hero .why b { color: var(--text); font-family: var(--mono); }
+.hero h3 { margin-top: 18px; }
+.caution { margin: 10px 0 0; font-size: 12.5px; color: var(--yellow); }
+.plays { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.play { --tone: var(--muted2); position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--card2); border: 1px solid var(--border); border-top: 3px solid var(--tone); }
+.play img { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; }
+.play b { font: 700 16px var(--mono); }
+.play small { font-size: 11.5px; color: var(--muted2); }
+.play em { font-style: normal; font-size: 11.5px; color: var(--tone); font-weight: 600; }
+.play.s-win, .play.s-covering { --tone: var(--green); }
+.play.s-loss, .play.s-trailing { --tone: var(--red); }
+.play.s-push, .play.s-level { --tone: var(--yellow); }
+.play.s-pending { --tone: var(--muted); }
+.play.s-covering, .play.s-trailing, .play.s-level { border-top-style: dashed; }
+.hero .controls { margin-top: 14px; }
+.seg button em { font-style: normal; }
+button.link.accent { color: var(--accent); font-weight: 600; }
+
+/* ── season by season ──────────────────────────────────────────────── */
+.crow { display: grid; grid-template-columns: minmax(150px, 1.3fr) 80px 64px 80px minmax(120px, 1.2fr) 80px 70px 70px 110px; gap: 10px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--border); }
+.crow .leader { font-size: 12.5px; color: var(--muted2); overflow-wrap: anywhere; }
+.ctable { overflow-x: auto; }
+
 /* ── tooltip ───────────────────────────────────────────────────────── */
 .tip { position: absolute; top: 0; left: 0; z-index: 40; max-width: 300px; pointer-events: none; background: var(--solid); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
 .tip[hidden] { display: none; }
@@ -273,4 +337,18 @@ input[type=search] { flex: 1; min-width: 180px; max-width: 320px; }
   .trow.team { grid-template-columns: 44px repeat(5, minmax(44px, 1fr)); }
   .card { padding: 2px 12px 14px; }
   .drawer-panel { padding: 16px 14px 40px; }
+  .modes { width: 100%; } .modes a { flex: 1; text-align: center; }
+  .seasonbar { padding: 8px; }
+  .season-pick { width: 100%; } .season-pick select { flex: 1; }
+  .frow { grid-template-columns: 84px minmax(0, 1fr) 92px; gap: 8px; } .fval { font-size: 11px; }
+  .mrow { grid-template-columns: 44px 20px 1fr auto; grid-template-areas: "rank star name score" "meta meta meta meta" "picks picks picks picks"; gap: 6px 8px; padding: 9px 10px; }
+  .mrow > :nth-child(1) { grid-area: rank; } .mrow > :nth-child(2) { grid-area: star; } .mrow > :nth-child(3) { grid-area: name; }
+  .mrow > :nth-child(4) { grid-area: meta; display: flex; gap: 16px; } .mrow > :nth-child(5) { grid-area: picks; } .mrow > :nth-child(6) { grid-area: score; }
+  .mstats .num { flex-direction: row; gap: 4px; align-items: baseline; text-align: left; }
+  .mrow.head { display: none; }
+  .plays { grid-template-columns: 1fr 1fr; }
+  .hero { padding: 14px; } .hero h2 { font-size: 22px; }
+  .brow { grid-template-columns: 1fr 70px 70px; } .brow .strip { grid-column: 1 / -1; }
+  .crow { grid-template-columns: 1fr 70px 70px; } .crow > :nth-child(n+5) { display: none; }
+  .crow.head > :nth-child(n+5) { display: none; }
 }

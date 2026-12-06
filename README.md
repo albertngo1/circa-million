@@ -4,14 +4,19 @@
 
 Every [Circa Sports Million](https://www.circasports.com/circa-million) entry since 2020 (Million II–VIII), graded pick by pick against the contest lines.
 
+Two views, kept apart:
+
+**One season** (`#/VIII/follow`, `#/VII/standings`, …). Everything here is that season only, and switching seasons starts clean. Stars (★) are saved per season.
+
 | Tab | What it shows |
 |-----|---------------|
-| **Standings** | Season or quarter (Q1–Q4) totals for every entry: points, W-L-P, hit %, a week-by-week heat strip, and rank movement. Switch to **Players** to roll up entries that share a name (`SWAN BFLO-1/-2/-3`). Games in progress count as if they ended now. |
-| **Week** | The contest card with live scores and the field's split on each side. Tap a side to see who's on it. Every entry's 5 picks, alive-for-5-0, and locked 5-0s. |
-| **Analysis** | How the field scores each week. Whether the crowd is right: cover rate by how popular a side was, plus the "consensus" and "contrarian" cards. Favorites vs underdogs and home vs road, by line size. Team ATS records. What the top 1% do differently. |
-| **All-time** | Every player across all seasons: best finish, average finish, top-1% finishes, and one cell per season. |
+| **Who to follow** | The week's answer, e.g. "Follow the Top 10". The group is whichever one's 5 most-picked sides would have scored the most this season if copied every week. Below that: its **5 picks** with live status, the entries to follow with their picks, and how the group split vs the field. Then how much to trust it: a replay of copying the leader, top 10/25/100, the hottest 25, the whole field, or the least-picked sides, and whether early leaders kept winning. Field and team trends sit collapsed at the bottom. This is the default tab while a season is live. |
+| **Standings** | Season or quarter (Q1–Q4) totals: points, W-L-P, hit %, a weekly heat strip, rank movement. **Players** groups entries that share a name (`SWAN BFLO-1/-2/-3`). |
+| **Week** | The contest card with live scores and the field's split per side. Every entry's 5 picks, alive-for-5-0, and locked 5-0s. |
 
-Click any entry to open its drawer: rank after each week, every pick with its result and crowd share, and tendencies vs the field. Star entries (★, saved in your browser) to follow them. URLs keep the current view, so a link like `#/standings?s=VII&q=swan` can be shared.
+Click any entry to open its drawer: rank after each week, every pick with its crowd share, and tendencies vs the field.
+
+**Season by season** (`#/seasons`) is the only view that compares seasons. It has one row per season (entries, winner, average entry, hit rate, 5-0 rate, underdog covers), entries per season, and players across seasons (best and average finish, top-1% finishes).
 
 Unofficial fan tool, not affiliated with Circa Sports. Circa's PDFs are the official record.
 

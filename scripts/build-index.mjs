@@ -29,6 +29,26 @@ seasons.forEach((d, si) => {
     const g = gradeWeek(wk, n)
     for (let i = 0; i < n; i++) if (g.played[i]) { pts[i] += g.pts[i]; played[i] = 1 }
   }
+  // season-level stats for the season-by-season view (finished weeks only)
+  let ew = 0, sumPts = 0, w = 0, l = 0, perfect = 0, dogN = 0, dogCov = 0, dogPicks = 0, allPicks = 0
+  for (const wk of d.weeks) {
+    if (!wk.final) continue
+    const g = gradeWeek(wk, n)
+    for (let i = 0; i < n; i++) if (g.played[i]) { ew++; sumPts += g.pts[i]; w += g.w[i]; l += g.l[i]; if (g.pts[i] === 5) perfect++ }
+    for (const c of wk.card) {
+      if (!['win', 'loss', 'push'].includes(c.status)) continue
+      allPicks += c.picks
+      if (c.line > 0) { dogN++; dogCov += c.status === 'win' ? 1 : c.status === 'push' ? 0.5 : 0; dogPicks += c.picks }
+    }
+  }
+  const stats = {
+    avgPts: ew ? +(sumPts / ew).toFixed(3) : null,
+    hit: w + l ? +(w / (w + l)).toFixed(4) : null,
+    perfectRate: ew ? +(perfect / ew).toFixed(4) : null,
+    dogCover: dogN ? +(dogCov / dogN).toFixed(4) : null,
+    dogShare: allPicks ? +(dogPicks / allPicks).toFixed(4) : null,
+    players: new Set(d.entries.map(playerOf)).size,
+  }
   const order = [...Array(n).keys()].filter(i => played[i]).sort((a, b) => pts[b] - pts[a])
   const rank = new Int32Array(n)
   order.forEach((i, k) => { rank[i] = k > 0 && pts[i] === pts[order[k - 1]] ? rank[order[k - 1]] : k + 1 })
@@ -42,6 +62,7 @@ seasons.forEach((d, si) => {
     complete: d.complete,
     entries: order.length,
     leader: order.length ? { name: d.entries[order[0]], pts: pts[order[0]] } : null,
+    stats,
     verify: d.verify,
     generatedAt: d.generatedAt,
   })
