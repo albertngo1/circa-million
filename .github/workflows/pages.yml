@@ -1,0 +1,88 @@
+## Scrape Circa's PDFs into static JSON and deploy the site to GitHub Pages.
+##
+## Circa posts each week's selections Saturday night (~01:00-02:30 UTC Sunday)
+## and the official standings Tuesday (~14:00-18:00 UTC). The schedule polls
+## hourly in those windows plus once a day as a safety net. Live scores are
+## not part of the build: the page fetches them from ESPN in the browser.
+##
+## Scheduled runs skip the deploy when Circa posted nothing new (index.json
+## fingerprint unchanged on the live site); pushes and manual runs always deploy.
+
+name: Build and deploy
+
+on:
+  schedule:
+    - cron: '20 * * * 0,6'         # Sat + Sun UTC, hourly: weekly selections
+    - cron: '20 13-23 * * 2'       # Tue UTC, hourly: official standings
+    - cron: '20 12 * * 1,3,4,5'    # other days: once, in case Circa posts late
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      # extracted PDF text never changes once posted: reuse it across runs
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: pdftext-${{ github.run_id }}
+          restore-keys: pdftext-
+
+      - name: Build data
+        run: node scripts/build-data.mjs --out _site/data --cache .cache
+
+      - name: Copy site
+        run: cp site/* _site/
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Anything new from Circa?
+        id: changed
+        run: |
+          new=$(jq -r .fingerprint _site/data/index.json)
+          live=$(curl -fsS "${{ steps.pages.outputs.base_url }}/data/index.json" | jq -r .fingerprint || echo none)
+          echo "live=$live new=$new"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$live" = "$new" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.changed.outputs.deploy == 'true'
+        with:
+          path: ./_site
+
+      - id: deployment
+        if: steps.changed.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v4
+
+      # After deploying, so a grading mismatch turns the run red (and emails)
+      # without holding back new picks.
+      - name: Check grading against official standings
+        if: steps.changed.outputs.deploy == 'true'
+        run: node scripts/verify.mjs --data _site/data

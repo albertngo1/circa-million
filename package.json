@@ -1,0 +1,9 @@
+{
+  "name": "circa-million",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-data.mjs --out _site/data && cp site/* _site/",
+    "verify": "node scripts/verify.mjs --data _site/data"
+  }
+}
